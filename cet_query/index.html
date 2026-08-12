@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>中国教育考试网</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:#f5f6f8;display:flex;justify-content:center;min-height:100vh}
+.page{width:100%;max-width:414px;background:#f5f6f8;min-height:100vh;position:relative}
+.top-bar{background:linear-gradient(180deg,#1a6eb5,#155a96);padding:0 16px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;position:relative;font-size:17px;font-weight:500}
+.top-bar .back{position:absolute;left:4px;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;color:#fff;border:none;background:none}
+.top-bar .menu{position:absolute;right:4px;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:#fff;border:none;background:none;letter-spacing:2px}
+.view{display:none}
+.view.active{display:block}
+.home-header{background:linear-gradient(180deg,#1a6eb5,#155a96);padding:24px 16px 28px;color:#fff;text-align:center}
+.home-header .site-name{font-size:14px;opacity:0.9;letter-spacing:1px}
+.home-header .exam-title{font-size:22px;font-weight:bold;letter-spacing:3px;margin:6px 0 4px}
+.home-header .sub-title{font-size:15px;letter-spacing:4px;opacity:0.95}
+.home-section{margin:12px 12px 0}
+.home-section .section-title{font-size:14px;color:#888;padding:8px 4px;font-weight:500}
+.exam-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.exam-card:active{background:#f0f0f0}
+.exam-card .card-text{font-size:15px;color:#222}
+.exam-card .card-arrow{color:#c0c0c0;font-size:16px}
+.form-wrap{margin:12px 12px 0;background:#fff;border-radius:10px;padding:20px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.form-item{margin-bottom:16px}
+.form-item .fi-label{font-size:14px;color:#555;margin-bottom:6px;display:block}
+.form-item select,.form-item input{width:100%;padding:10px 12px;border:1px solid #dcdcdc;border-radius:6px;font-size:15px;color:#222;background:#fff;font-family:inherit;-webkit-appearance:none}
+.form-item select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.form-item input::placeholder{color:#bbb}
+.form-item input:focus,.form-item select:focus{outline:none;border-color:#1a6eb5}
+.btn-query{width:100%;padding:12px;background:linear-gradient(180deg,#1a6eb5,#155a96);color:#fff;border:none;border-radius:20px;font-size:16px;font-weight:500;cursor:pointer;letter-spacing:2px;margin-top:4px}
+.btn-query:active{opacity:0.85}
+.loading-wrap{display:none;text-align:center;padding:60px 0}
+.loading-wrap .spinner{width:36px;height:36px;border:3px solid #e0e0e0;border-top-color:#1a6eb5;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-wrap .msg{color:#999;font-size:14px}
+.error-msg{display:none;text-align:center;padding:40px 20px;color:#e74c3c;font-size:14px}
+.result-wrap .r-info{background:#fff;margin:12px 12px 0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.result-wrap .r-section-label{background:#f0f4fa;padding:12px 16px;font-size:14px;font-weight:bold;color:#1a3a5c;border-bottom:1px solid #e0e4ec}
+.result-wrap .r-row{display:flex;border-bottom:1px solid #f3f3f3;min-height:42px;align-items:center}
+.result-wrap .r-row:last-child{border-bottom:none}
+.result-wrap .r-lbl{width:110px;min-width:110px;background:#fafbfc;text-align:center;font-size:13px;font-weight:bold;color:#666;padding:10px 6px;border-right:1px solid #f3f3f3}
+.result-wrap .r-val{flex:1;font-size:14px;padding:10px 12px;color:#222}
+.score-tbl{width:100%;border-collapse:collapse;margin-top:-1px}
+.score-tbl th{background:#f0f4fa;font-weight:bold;font-size:12px;color:#1a3a5c;padding:10px 4px;border:1px solid #d8dde6}
+.score-tbl td{padding:10px 4px;font-size:13px;border:1px solid #d8dde6;text-align:center}
+.score-tbl .score-big{font-size:20px;font-weight:bold;color:#155a96}
+.score-tbl .row-label{background:#f0f4fa;font-weight:bold;color:#1a3a5c}
+.verify-code{font-family:"Courier New",monospace;letter-spacing:1px}
+.tips-box{margin:12px 12px 0;padding:12px 16px;background:#fffbf0;border:1px solid #f0d890;border-radius:8px;font-size:12px;color:#b07820;line-height:1.6}
+.cert-action{margin:16px 12px 0}
+.cert-btn{width:100%;padding:12px;background:#fff;color:#1a6eb5;border:1px solid #1a6eb5;border-radius:20px;font-size:15px;font-weight:500;cursor:pointer;text-align:center}
+.cert-btn:active{background:#f0f6fb}
+.footer{text-align:center;padding:24px 16px 30px;font-size:11px;color:#bbb;line-height:1.8}
+.footer span{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="view active" id="viewHome">
+  <div class="home-header">
+    <div class="site-name">中国教育考试网</div>
+    <div class="exam-title">成绩查询</div>
+    <div class="sub-title">Certificates Query</div>
+  </div>
+  <div class="home-section">
+    <div class="section-title">证书查询</div>
+    <div class="exam-card" onclick="goQuery('CET4')">
+      <div class="card-text">全国大学英语四、六级考试 (CET)</div>
+      <div class="card-arrow">&#8250;</div>
+    </div>
+  </div>
+  <div class="home-section">
+    <div class="section-title">成绩查询</div>
+    <div class="exam-card" onclick="goQuery('CET4')">
+      <div class="card-text">全国大学英语四级考试 (CET4)</div>
+      <div class="card-arrow">&#8250;</div>
+    </div>
+    <div class="exam-card" onclick="goQuery('CET6')">
+      <div class="card-text">全国大学英语六级考试 (CET6)</div>
+      <div class="card-arrow">&#8250;</div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="viewQuery">
+  <div class="top-bar">
+    <button class="back" onclick="goHome()">&lsaquo;</button>
+    成绩查询
+    <button class="menu" onclick="goHome()">&ctdot;</button>
+  </div>
+  <div class="form-wrap">
+    <div class="form-item"><label class="fi-label">考试科目</label>
+      <select id="examType">
+        <option value="CET4">全国大学英语四级考试 (CET4)</option>
+        <option value="CET6">全国大学英语六级考试 (CET6)</option>
+      </select>
+    </div>
+    <div class="form-item"><label class="fi-label">姓名</label>
+      <input type="text" id="inputName" placeholder="请输入姓名" value="陈艺瀚">
+    </div>
+    <div class="form-item"><label class="fi-label">证件号码</label>
+      <input type="text" id="inputId" placeholder="请输入身份证号或准考证号" value="445121200605062635">
+    </div>
+    <button class="btn-query" onclick="doQuery()">查询</button>
+  </div>
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="spinner"></div><div class="msg">正在查询，请稍候...</div>
+  </div>
+  <div class="error-msg" id="errorMsg">未查询到成绩信息，请核对姓名和证件号码</div>
+</div>
+
+<div class="view" id="viewResult">
+  <div class="top-bar">
+    <button class="back" onclick="goQueryView()">&lsaquo;</button>
+    成绩查询结果
+    <button class="menu">&ctdot;</button>
+  </div>
+  <div class="result-wrap">
+    <div class="r-info">
+      <div class="r-section-label">核验信息</div>
+      <div class="r-row"><div class="r-lbl">姓　名</div><div class="r-val" id="r_name"></div></div>
+      <div class="r-row"><div class="r-lbl">身份证号</div><div class="r-val" id="r_idcard"></div></div>
+      <div class="r-row"><div class="r-lbl">学　校</div><div class="r-val" id="r_school"></div></div>
+      <div class="r-row"><div class="r-lbl">院　系</div><div class="r-val" id="r_dept"></div></div>
+      <div class="r-row"><div class="r-lbl">准考证号</div><div class="r-val" id="r_examid"></div></div>
+      <div class="r-row"><div class="r-lbl">考试时间</div><div class="r-val" id="r_time"></div></div>
+      <table class="score-tbl">
+        <tr><th>考试成绩</th><th>总　分</th><th>听力<br>(35%)</th><th>阅读<br>(35%)</th><th>写作和翻译<br>(30%)</th></tr>
+        <tr><td class="row-label">得　分</td><td class="score-big" id="r_total"></td><td class="score-big" id="r_listen"></td><td class="score-big" id="r_read"></td><td class="score-big" id="r_write"></td></tr>
+      </table>
+      <div class="r-row"><div class="r-lbl">口试准考证号</div><div class="r-val" id="r_oralid"></div></div>
+      <div class="r-row"><div class="r-lbl">口试等级</div><div class="r-val" id="r_oralsco"></div></div>
+      <div class="r-row"><div class="r-lbl">口试时间</div><div class="r-val" id="r_oraltime"></div></div>
+      <div class="r-row"><div class="r-lbl">成绩报告单编号</div><div class="r-val" id="r_reportno"></div></div>
+      <div class="r-row"><div class="r-lbl">校 验 码</div><div class="r-val verify-code" id="r_code"></div></div>
+    </div>
+  </div>
+  <div class="tips-box">
+    <span style="color:#f0a020;font-weight:bold">! 提示：</span>请您对比以上核验信息与电子成绩报告单信息是否一致；可登录中国教育考试网（www.neea.edu.cn）查询此电子成绩报告单。
+  </div>
+  <div class="cert-action">
+    <div class="cert-btn" onclick="alert('电子证书下载')">查看电子证书</div>
+  </div>
+  <div class="footer">
+    <span>中国教育考试网 官方成绩查询</span>
+    <span>Certificates Authorized by NEEA</span>
+    <span>www.neea.edu.cn</span>
+  </div>
+</div>
+
+</div>
+<script>
+var DATA={name:"陈艺瀚",idcard:"445121200605062635",school:"华侨大学厦门校区",dept:"计算机科学与技术学院",examid:"352130251113429",time:"2025年6月",total:"454",listen:"124",read:"170",write:"160",oralid:"F25135213010110",oralsco:"良好",oraltime:"2025年5月",reportno:"251135213001903",code:"V4XE7CP9 RHJW CTRD"};
+function showView(id){document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
+function goHome(){showView("viewHome")}
+function goQueryView(){showView("viewQuery")}
+function goQuery(type){document.getElementById("examType").value=type||"CET4";showView("viewQuery")}
+function doQuery(){var n=document.getElementById("inputName").value.trim();var c=document.getElementById("inputId").value.trim();if(!n||!c)return;document.getElementById("errorMsg").style.display="none";document.getElementById("loadingWrap").style.display="block";setTimeout(function(){document.getElementById("loadingWrap").style.display="none";if(c.length>=10){var f=["name","idcard","school","dept","examid","time","total","listen","read","write","oralid","oralsco","oraltime","reportno","code"];f.forEach(function(k){document.getElementById("r_"+k).textContent=DATA[k]});showView("viewResult")}else{document.getElementById("errorMsg").style.display="block"}},800+Math.random()*700)}
+</script>
+</body>
+</html>
